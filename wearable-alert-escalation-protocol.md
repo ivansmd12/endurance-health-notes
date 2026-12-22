@@ -24,6 +24,60 @@ Two recent developments make this concrete:
 4. **Silence is a designed state.** "No action" must be an explicit, logged decision with a re-check condition, not the absence of a notification.
 5. **Ownership is named.** Every tier states who owns follow-up (user, device company, medical group, care team) and what happens on non-response. An alert nobody owns is a liability with a push notification.
 
+## Gate 0 — Validity before disposition
+
+No signal enters Tier 0, 1 or 2 until it passes a validity gate. Escalation
+design cannot compensate for defective measurement, and persistence,
+longitudinal trends or multi-signal agreement must not launder unreliable
+measurements into confidence — correlated errors stay correlated.
+
+A signal is admissible for a given use only when the product can state, in
+the interface and not the fine print:
+
+1. **Individual-level error bounds** for that signal in that population and
+   context — not group correlation or mean bias alone. Near-zero average
+   error can hide large errors in the person in front of you.
+2. **Coverage and signal quality** attached to every trend: how many of the
+   last N nights/days were usable, and what was rejected and why.
+3. **Known artifact states** named and handled: motion, cold hands and
+   vasoconstriction, poor fit, tattoos, oedema, tremor, hand position.
+   Incorrect data presented as valid is more dangerous than missing data,
+   because neither user, AI nor clinician can see the error.
+4. **A maximum action ceiling per signal.** Example: consumer PPG trends may
+   earn at most a Tier 1 prompt to check. Diagnosis, reassurance and any
+   treatment change require independent verification — symptom assessment,
+   repeat measurement, a validated cuff, pulse oximeter, ECG, examination or
+   labs, as appropriate.
+5. **Fail-closed behaviour.** Below a pre-set coverage or quality floor, the
+   product shows "insufficient basis" instead of a score, and says what to
+   watch instead. Silence about uncertainty is a false claim.
+6. **Auditability.** Raw inputs, rejected readings, model version and the
+   exact copy shown to the user are retained, so a later reviewer can
+   reconstruct what the clinician actually saw.
+
+7. **Inconclusive readings get a disposition, not a deletion.** Accuracy
+   claims must keep inconclusives in the denominator. Worked example
+   (added 22 Dec 2026): in a 296-person prospective study, Apple Watch AF
+   sensitivity was 96.1% on classifiable ECGs but 78.1% when inconclusive
+   readings counted as wrong (specificity 97.9% → 81%); PulseAI's AI
+   analysis produced 92% fewer inconclusives, sensitivity/specificity up
+   to 98.4%/96.1% on the same counting rule (2 Minute Medicine summary,
+   9 Dec 2026, of a Heart Rhythm study; teaching-hospital cardiac
+   population, classification evidence only, no outcome data). Product
+   rule: one inconclusive earns a Tier 1 prompt to re-measure with
+   failure guidance; repeated inconclusives in a symptomatic or high-risk
+   user earn Tier 2 human review, because inability to classify is itself
+   a finding. Never escalate on missing data alone; never silently
+   discard it. Report inconclusive rate overall and by subgroup (age,
+   tremor, skin tone, rhythm type), plus the exact user-facing copy shown
+   when classification fails.
+
+Gate 0 decides whether a signal may speak at all. Tiers 0–2 decide what
+happens next, who owns it, and when the product stays silent. Detection is
+not care; neither is disposition built on unvalidated measurement, and
+neither is a denominator that excludes the readings the product could not
+classify.
+
 ## The protocol: three tiers
 
 ### Tier 0 — No action (log and watch)
@@ -62,11 +116,12 @@ Two recent developments make this concrete:
 
 ## Why this judgement, from my background
 
-Emergency medicine taught disposition under uncertainty. General practice taught that reassurance with a safety net is often the correct intervention — and when it is not. Nursing-home nursing taught workflow truth: an alert is only as good as the tired human who must act on it at 3 a.m. Endurance sport taught context: the same HRV drop means different things after a marathon, during a virus, and in a masters athlete with palpitations. Wearable companies are strong on sensors and algorithms; the scarce layer is exactly this — **what happens after the alert, who owns it, and when the product should stay silent.**
+Emergency medicine taught disposition under uncertainty. General practice taught that reassurance with a safety net is often the correct intervention — and when it is not. Nursing-home nursing taught workflow truth: an alert is only as good as the tired human who must act on it at 3 a.m. Endurance sport taught context: the same HRV drop means different things after a marathon, during a virus, and in a masters athlete with palpitations. Wearable companies are strong on sensors and algorithms; the scarce layer is exactly this — **whether a signal is valid enough to speak at all, what happens after the alert, who owns it, and when the product should stay silent.**
 
 ---
 
 ### Sources and limits
 - Oura / ARPA-H ADVOCATE and CONDUIT-HF announcement, 9 December 2026 (Business Wire; Oura resources page; MedTech Dive). Observational research, up to 400 heart-failure patients, 12 months, Wake Forest University School of Medicine. Not a care product; no diagnostic or treatment claim.
 - Guo et al., University of British Columbia, *JMIR Biomedical Engineering*, 20 November 2026, as reported 26 November 2026 (Gadgets & Wearables; iDevice). 62 healthy young volunteers, lab stress tasks, unguided-session mode; Oura Ring 4 HRV mean absolute error 7.17 ms, 26.1% of daytime HRV readings missing on average. Daytime Stress score not tested; results may not generalise to older, unwell, or more diverse populations, or to free-living conditions.
+- Apple Watch atrial fibrillation classification study (296 participants, prospective, teaching-hospital cardiac population), as summarised by 2 Minute Medicine, 9 December 2026 (https://www.2minutemedicine.com/smartwatch-ecg-readings-for-atrial-fibrillation/): sensitivity 96.1% on classifiable ECGs, 78.1% when inconclusive readings counted as wrong (specificity 97.9% to 81%); PulseAI analysis produced 92% fewer inconclusives, sensitivity/specificity up to 98.4%/96.1% on the same counting rule. Classification evidence only; no outcome data.
 - Clinical experience as stated by the author; no patient cases, employer detail, or endorsements are included.
